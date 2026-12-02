@@ -1,0 +1,95 @@
+name: dev-run
+
+# Runs the competition kit's dev-set evaluator on this harness, in the cloud.
+# Manual only. Inputs: the dev tasks to run (comma separated, empty = all 29) and
+# the Gemini model (free tier key, a local-run model, never submitted).
+# Secrets: HF_TOKEN (read token, gated dataset), GEMINI_API_KEY (AI Studio free tier).
+# Task data is gated (no public reposting): only scores are printed or uploaded here.
+
+on:
+  workflow_dispatch:
+    inputs:
+      tasks:
+        description: "Dev task ids, comma separated (empty = all 29)"
+        default: "engineers-estimate-check"
+      model:
+        description: "Gemini model id for the harness and the judge"
+        default: "gemini-3.5-flash"
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+    steps:
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h /
+
+      - uses: actions/checkout@v4
+        with:
+          path: harness
+
+      - uses: actions/checkout@v4
+        with:
+          repository: google-research/ple
+          path: ple
+
+      - uses: astral-sh/setup-uv@v5
+
+      - name: Install Harbor
+        run: uv tool install harbor==0.20.0 --with websockets
+
+      - name: Point the entry at the free Gemini model (not committed)
+        env:
+          MODEL: ${{ inputs.model }}
+        run: |
+          sed -i "s|^model_api:.*|model_api: gemini/${MODEL}|; s|^name:.*|name: ple-harness|" harness/submission.yaml
+          grep -E '^(name|model_api):' harness/submission.yaml
+
+      - name: Check the entry
+        working-directory: ple
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: uv run python -m kit check ../harness > ../check.log 2>&1 || { tail -40 ../check.log; exit 1; }
+
+      - name: Run the dev tasks
+        working-directory: ple
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          JUDGE_BASE_URL: https://generativelanguage.googleapis.com/v1beta/openai/
+          JUDGE_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          JUDGE_MODEL: ${{ inputs.model }}
+          TASKS: ${{ inputs.tasks }}
+        run: |
+          ARGS=""
+          if [ -n "$TASKS" ]; then ARGS="--tasks $TASKS"; fi
+          set +e
+          uv run python eval/run.py ../harness --no-export --out ../out $ARGS > ../run.log 2>&1
+          echo "exit $?"
+          tail -45 ../run.log
+
+      - name: Scores only
+        if: always()
+        run: |
+          if [ -f out/results.json ]; then
+            python3 - <<'EOF' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          r = json.load(open("out/results.json"))
+          print("```")
+          print(json.dumps({k: v for k, v in r.items() if k != "tasks"}, indent=1)[:2000])
+          print("```")
+          EOF
+          fi
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: results
+          path: out/results.json
+          if-no-files-found: ignore
