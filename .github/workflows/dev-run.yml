@@ -11,7 +11,7 @@ on:
     inputs:
       tasks:
         description: "Dev task ids, comma separated (empty = all 29)"
-        default: "engineers-estimate-check"
+        default: "wind-diaphragm-shear"
       model:
         description: "Gemini model id for the harness and the judge"
         default: "gemini-3.5-flash"
