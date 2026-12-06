@@ -75,6 +75,12 @@ jobs:
           echo "exit $?"
           tail -45 ../run.log
 
+      - name: Error lines only
+        if: always()
+        run: |
+          # task data is gated: print only short error lines, never instructions or files
+          grep -hiE "pi exited|model error|traceback|exception|RuntimeError|429|quota|rate" run.log ../run.log 2>/dev/null | cut -c1-240 | sort | uniq -c | sort -rn | head -25 || true
+
       - name: Scores only
         if: always()
         run: |
