@@ -68,7 +68,9 @@ NOTE = (
     " access. Read the whole instruction and the files it points to, put every"
     " deliverable exactly where and in the format the instruction asks, and"
     " check what you wrote. When you are done, reply with a short summary of"
-    " what you delivered and where."
+    " what you delivered and where. Write each deliverable as a real file with"
+    " your write tool, under the files/ folder of the working directory unless"
+    " the instruction names another path; a reply in text alone is not graded."
 )
 
 
