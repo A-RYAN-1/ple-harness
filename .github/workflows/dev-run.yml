@@ -84,6 +84,7 @@ jobs:
 
       - name: Tool use summary
         if: always()
+        working-directory: ple
         run: |
           # tool names and target paths only, never commands or file text (task data is gated)
           grep -ohE "pi: [a-zA-Z_]+" ../run.log 2>/dev/null | sort | uniq -c | sort -rn | head -10 || true
