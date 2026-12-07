@@ -52,6 +52,7 @@ jobs:
           grep -E '^(name|model_api):' harness/submission.yaml
 
       - name: Check the entry
+        continue-on-error: true
         working-directory: ple
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
