@@ -82,6 +82,13 @@ jobs:
           # task data is gated: print only short error lines, never instructions or files
           grep -hiE "pi exited|model error|traceback|exception|RuntimeError|429|quota|rate" run.log ../run.log 2>/dev/null | cut -c1-240 | sort | uniq -c | sort -rn | head -25 || true
 
+      - name: Tool use summary
+        if: always()
+        run: |
+          # tool names and target paths only, never commands or file text (task data is gated)
+          grep -ohE "pi: [a-zA-Z_]+" ../run.log 2>/dev/null | sort | uniq -c | sort -rn | head -10 || true
+          grep -ohE 'pi: (write|edit) \{"path": ?"[^"]{0,90}' ../run.log 2>/dev/null | sort | uniq -c | head -20 || true
+
       - name: Scores only
         if: always()
         run: |
