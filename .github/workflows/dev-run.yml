@@ -92,6 +92,23 @@ jobs:
           find ../out -type f 2>/dev/null | sed -E 's#[^/]*/##' | head -40 || true
           grep -rohE 'pi: (write|edit|bash|read) .{0,80}' ../out 2>/dev/null | cut -c1-110 | sort | uniq -c | head -20 || true
 
+      - name: Trajectory tools
+        if: always()
+        run: |
+          # tool names and target paths only (task data is gated): where does the model write?
+          python3 - <<'PY'
+          import json, glob, re
+          for p in glob.glob("out/**/trajectory.json", recursive=True):
+              t = json.load(open(p, encoding="utf8"))
+              steps = t.get("steps", []) if isinstance(t, dict) else t
+              print(p, "keys:", sorted(t)[:12] if isinstance(t, dict) else "list", "steps:", len(steps))
+              for st in steps:
+                  for tc in (st.get("tool_calls") or []):
+                      a = tc.get("arguments") or {}
+                      path = a.get("path") or a.get("file_path") or ""
+                      print(" ", tc.get("function_name"), str(path)[:100])
+          PY
+
       - name: Scores only
         if: always()
         run: |
