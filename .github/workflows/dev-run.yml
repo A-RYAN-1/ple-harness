@@ -107,6 +107,10 @@ jobs:
                       a = tc.get("arguments") or {}
                       path = a.get("path") or a.get("file_path") or ""
                       print(" ", tc.get("function_name"), str(path)[:100])
+                      cmd = str(a.get("command") or "")
+                      for m in re.findall(r"(?:save|open|cp|mv|tee|>>?)\s*\(?\s*['\"]?(/?[\w./-]*(?:output|files|xlsx|docx|pdf)[\w./-]*)", cmd)[:6]:
+                          print("    cmd-path", m[:110])
+                  print("  step", st.get("source"), "msg-len", len(str(st.get("message") or "")))
           PY
 
       - name: Scores only
