@@ -111,6 +111,13 @@ jobs:
                       for m in re.findall(r"(?:save|open|cp|mv|tee|>>?)\s*\(?\s*['\"]?(/?[\w./-]*(?:output|files|xlsx|docx|pdf)[\w./-]*)", cmd)[:6]:
                           print("    cmd-path", m[:110])
                   print("  step", st.get("source"), "msg-len", len(str(st.get("message") or "")))
+                  m = str(st.get("message") or "")
+                  if st.get("source") == "agent" and 0 < len(m) <= 160:
+                      print("    agent said:", m.replace("\n", " "))
+                  for tc in (st.get("tool_calls") or []):
+                      c = str((tc.get("arguments") or {}).get("command") or "")
+                      if c:
+                          print("    cmd:", c[:110].replace("\n", " "))
           PY
 
       - name: Scores only
