@@ -69,8 +69,11 @@ NOTE = (
     " deliverable exactly where and in the format the instruction asks, and"
     " check what you wrote. When you are done, reply with a short summary of"
     " what you delivered and where. Write each deliverable as a real file with"
-    " your write tool, under the files/ folder of the working directory unless"
-    " the instruction names another path; a reply in text alone is not graded."
+    " your write tool (or by a script you run), at the exact path the"
+    " instruction names; a task folder that holds an output/ directory means"
+    " deliverables go in that output/ directory. Never stop after reading the"
+    " instruction: do the work, write the files, then reply. A reply in text"
+    " alone is not graded."
 )
 
 
