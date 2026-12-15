@@ -47,7 +47,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 # npm ci, from package-lock.json
 PI = shutil.which("pi") or str(HERE / "node_modules" / ".bin" / "pi")
 # pi's --thinking level: off, minimal, low, medium, high, xhigh or max
-THINKING = "max"
+THINKING = "medium"
 # stop pi this long before the deadline (less on short tasks) so its answer
 # arrives
 STOP_BEFORE_SEC = 90
@@ -305,4 +305,4 @@ async def solve(session: taskbridge.Session) -> str:
         f"pi exited with {done.code} before the model answered:"
         f" {done.stderr[-2000:]}"
     )
-  return session.final_message or "(pi stopped without a final message)"
+  return session.final_message or f"(pi stopped without a final message; exit {done.code}; stderr {done.stderr[-300:]!r})"
