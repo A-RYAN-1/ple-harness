@@ -73,7 +73,8 @@ NOTE = (
     " instruction names; a task folder that holds an output/ directory means"
     " deliverables go in that output/ directory. Never stop after reading the"
     " instruction: do the work, write the files, then reply. A reply in text"
-    " alone is not graded."
+    " alone is not graded. Time is limited: within your first ten tool calls"
+    " write a first complete version of every deliverable, then improve it."
 )
 
 
@@ -305,4 +306,4 @@ async def solve(session: taskbridge.Session) -> str:
         f"pi exited with {done.code} before the model answered:"
         f" {done.stderr[-2000:]}"
     )
-  return session.final_message or f"(pi stopped without a final message; exit {done.code}; stderr {done.stderr[-300:]!r})"
+  return session.final_message or f"(pi stopped without a final message; exit {done.code}; stopped_by_deadline {done.stopped}; stderr {done.stderr[-300:]!r})"
