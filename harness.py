@@ -187,6 +187,7 @@ class Run:
     kind, message = event.get("type"), event.get("message") or {}
     if kind == "message_end" and message.get("role") == "assistant":
       self.replies += 1
+      await self.session.log("pi: reply stop=%s types=%s err=%s" % (message.get('stopReason'), [b.get('type') for b in message.get('content') or []], str(message.get('errorMessage'))[:200]))
       text = "\n".join(
           b.get("text", "")
           for b in message.get("content") or []
