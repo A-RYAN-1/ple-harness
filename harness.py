@@ -215,6 +215,8 @@ class Run:
       )
     elif kind in ("auto_retry_start", "compaction_start"):
       await self.session.log(f"pi: {kind} {json.dumps(event)[:300]}")
+    elif kind not in ("message_update", "tool_execution_update", "tool_execution_end"):
+      await self.session.log(f"pi: ev {kind} role={message.get('role')} stop={message.get('stopReason')} keys={sorted(event)[:8]}")
 
   async def on_line(self, line: bytes) -> None:
     """Parses a raw stdout line from Pi as JSON and forwards it to `on_event`.
