@@ -229,7 +229,10 @@ class Run:
     except ValueError:
       return
     if isinstance(event, dict):
-      await self.on_event(event)
+      try:
+        await self.on_event(event)
+      except Exception as exc:  # run_process swallows these silently
+        await self.session.log(f"pi: on_event failed {type(exc).__name__}: {str(exc)[:200]} kind={event.get('type')}")
 
 
 async def solve(session: taskbridge.Session) -> str:
