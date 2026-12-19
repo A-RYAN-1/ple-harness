@@ -177,6 +177,7 @@ class Run:
 
   def __init__(self, session: taskbridge.Session, model: str):
     self.session, self.model, self.replies = session, model, 0
+    self.kinds, self.tail = {}, []
 
   async def on_event(self, event: dict[str, Any]) -> None:
     """Processes a parsed JSON event from Pi, updating final message and usage.
@@ -229,6 +230,10 @@ class Run:
     except ValueError:
       return
     if isinstance(event, dict):
+      k = str(event.get('type'))
+      self.kinds[k] = self.kinds.get(k, 0) + 1
+      m = event.get('message') or {}
+      self.tail = (self.tail + [(k, m.get('role'), m.get('stopReason'), event.get('toolName'))])[-8:]
       try:
         await self.on_event(event)
       except Exception as exc:  # run_process swallows these silently
@@ -312,4 +317,4 @@ async def solve(session: taskbridge.Session) -> str:
         f"pi exited with {done.code} before the model answered:"
         f" {done.stderr[-2000:]}"
     )
-  return session.final_message or f"(pi stopped without a final message; exit {done.code}; stopped_by_deadline {done.stopped}; stderr {done.stderr[-300:]!r})"
+  return session.final_message or f"(pi stopped without a final message; exit {done.code}; stopped_by_deadline {done.stopped}; stderr {done.stderr[-300:]!r}; kinds {run.kinds}; last events {run.tail})"
